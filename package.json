@@ -1,4 +1,4 @@
-here
+"dev": "node --watch server.js"
 {
   "name": "sauda-live-v6-server",
   "version": "0.1.0",
@@ -6,7 +6,7 @@ here
   "type": "module",
   "scripts": {
     "start": "node server.js",
-   "dev": "node --watch server.js",
+  "dev": "node --watch server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
