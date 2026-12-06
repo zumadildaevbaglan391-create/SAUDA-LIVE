@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>SAUDA LIVE V5.6 — AI сұрақ көмекшісі</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif}
+button{cursor:pointer}
+.app{width:100%;max-width:480px;min-height:100vh;margin:auto;background:#080808;display:flex;flex-direction:column;overflow:hidden}
+.header{display:flex;align-items:center;gap:8px;padding:14px 12px 10px}
+.brand{font-weight:900;letter-spacing:.4px;font-size:16px;margin-right:auto}
+.live{background:#e52335;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.pill{background:#ffffff18;border:0;color:#fff;border-radius:20px;padding:7px 9px;font-size:11px}
+.seller{display:flex;align-items:center;gap:10px;padding:4px 14px 12px}
+.avatar{height:40px;width:40px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#9333ea);display:grid;place-items:center;font-weight:bold}
+.seller-info{flex:1}.seller-info strong{font-size:13px}.seller-info small{display:block;color:#aaa;font-size:11px;margin-top:3px}
+.follow{border:0;border-radius:20px;background:#fff;color:#111;padding:8px 15px;font-weight:700}
+.stage{position:relative;min-height:340px;flex:1;padding:12px 14px 16px;background:radial-gradient(ellipse at 50% 42%,#9d426f 0,#512b55 40%,#171321 82%);display:flex;flex-direction:column}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0003 0%,transparent 35%,#0008 100%);pointer-events:none}
+.product-visual{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:120px;filter:drop-shadow(0 12px 18px #0005)}
+.stage-top,.comments,.stream-caption{position:relative;z-index:1}
+.stage-top{display:flex;justify-content:space-between;font-size:12px}
+.comments{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.comment{background:#0008;border-radius:18px;padding:8px 11px;font-size:12px;max-width:90%}
+.stream-caption{font-weight:800;font-size:17px;margin-top:13px;text-shadow:0 1px 4px #000}
+.subcaption{position:relative;z-index:1;color:#eee;font-size:11px;margin-top:5px}
+.product{margin:11px 12px;background:#1b1b1f;border:1px solid #303036;border-radius:16px;padding:11px;display:flex;align-items:center;gap:11px}
+.product-image{width:62px;height:62px;border-radius:12px;background:linear-gradient(135deg,#f472b6,#9333ea);display:grid;place-items:center;font-size:32px;flex-shrink:0}
+.details{flex:1;min-width:0}.details strong{font-size:13px}.price{font-size:16px;font-weight:800;margin-top:5px}.old{font-size:11px;color:#888;text-decoration:line-through;margin-left:4px}.stock{font-size:10px;color:#aaa;margin-top:4px}
+.buy{background:#fff;color:#111;border:0;border-radius:20px;padding:10px 12px;font-size:11px;font-weight:800;white-space:nowrap}
+
+.availability-panel{margin:0 12px 12px;background:#17171b;border:1px solid #37373d;border-radius:16px;padding:12px}
+.availability-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.availability-status{font-size:11px;color:#7ee0a2;text-align:right}
+.availability-panel p{font-size:11px;color:#bbb;margin:8px 0 6px}
+.availability-updated{display:block;color:#888;font-size:10px;margin-bottom:10px}
+
+.seller-editor{margin-top:12px;padding-top:12px;border-top:1px solid #393940;display:flex;flex-direction:column;gap:7px}
+.seller-editor[hidden]{display:none}
+.seller-editor strong{font-size:13px;margin-bottom:3px}
+.seller-editor label{font-size:11px;color:#bbb;margin-top:4px}
+.seller-editor input{width:100%;min-width:0;border:1px solid #45454d;border-radius:10px;background:#222228;color:#fff;padding:10px;font-size:12px}
+.photo-preview{min-height:70px;border:1px dashed #555;border-radius:10px;display:grid;place-items:center;color:#aaa;font-size:12px;overflow:hidden;padding:8px}
+.photo-preview img{max-width:100%;max-height:150px;object-fit:contain}
+.publish-product{border:0;border-radius:20px;background:#e52335;color:white;padding:11px;font-weight:800}
+.seller-editor small{color:#888;font-size:10px}
+
+.seller-mode,#sellerControls button{border:0;border-radius:18px;padding:9px 12px;font-size:11px;font-weight:700}
+.seller-mode{background:#333;color:#fff}
+#sellerControls{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#sellerControls button{background:#303036;color:#fff}
+.live-chat-panel{margin:0 12px 12px;background:#17171b;border:1px solid #37373d;border-radius:16px;padding:12px}
+.live-chat-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;margin-bottom:8px}
+.live-chat-hint{font-size:10px;color:#aaa;font-weight:400}
+#liveChatMessages{display:flex;flex-direction:column;gap:7px;max-height:180px;overflow:auto;margin:8px 0}
+.live-chat-message{background:#25252b;border-radius:12px;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
+
+.live-chat-message strong{color:#f4b4ce}
+.question-assistant{margin:0 12px 12px;background:#17171b;border:1px solid #37373d;border-radius:16px;padding:12px}
+.question-assistant[hidden]{display:none}
+.qa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.qa-sub{font-size:10px;color:#aaa;margin:5px 0 9px}
+.qa-list{display:flex;flex-direction:column;gap:8px}
+.qa-item{background:#25252b;border-radius:12px;padding:9px;font-size:12px}
+.qa-item.important{border:1px solid #b97931}
+.qa-item.answered{opacity:.65}
+.qa-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+.qa-tag{font-size:10px;color:#f5c56b}
+.qa-tag.normal{color:#aaa}.qa-tag.done{color:#7ee0a2}
+.qa-item button{border:0;border-radius:16px;padding:7px 10px;background:#34343c;color:#fff;font-size:10px;margin-top:7px}
+
+.mic-request-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mic-request-row button{border:0;border-radius:18px;padding:9px 12px;font-size:11px;font-weight:700;background:#303036;color:white}
+.mic-request-row .mic-primary{background:#e52335;color:#fff}
+.mic-request-status{font-size:10px;color:#f5c56b;margin-top:7px}
+.chatbar{display:flex;gap:8px;padding:0 12px 10px}
+.chatbar input{min-width:0;flex:1;border:1px solid #303036;border-radius:22px;background:#202024;color:#fff;padding:11px 14px;outline:none}
+.chatbar button{border:0;border-radius:22px;background:#e52335;color:white;padding:0 14px;font-weight:bold}
+.nav{display:flex;justify-content:space-around;padding:10px 2px 13px;border-top:1px solid #252529;background:#080808}
+.nav button{background:none;border:0;color:#aaa;font-size:10px;min-width:50px}.nav button span{display:block;font-size:21px;margin-bottom:4px}.nav button.active{color:#fff}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:22px;font-size:12px;font-weight:bold;display:none;box-shadow:0 5px 20px #0008;z-index:10;max-width:90%;text-align:center}
+@media(min-width:500px){body{padding:18px 0}.app{border:1px solid #292929;border-radius:22px;min-height:calc(100vh - 36px)}}
+
+.broadcast-panel{margin:0 12px 12px;background:#17171b;border:1px solid #37373d;border-radius:16px;padding:12px}
+.broadcast-panel strong{font-size:14px}
+.broadcast-note{font-size:11px;color:#bbb;line-height:1.45;margin:7px 0 10px}
+.broadcast-actions{display:flex;gap:8px;flex-wrap:wrap}
+.broadcast-actions button{border:0;border-radius:20px;padding:11px 14px;font-weight:800;font-size:12px}
+.start-broadcast{background:#e52335;color:#fff}
+.stop-broadcast{background:#393940;color:#fff}
+.camera-status{font-size:11px;color:#f5c56b;margin-top:9px}
+.camera-preview{width:100%;max-height:280px;object-fit:cover;background:#050505;border-radius:12px;margin-top:10px}
+.camera-preview[hidden]{display:none}
+
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand">🇰🇿 QAZAQ LIVE</div>
+    <div class="live">● LIVE</div>
+    <div class="pill">👁 <span id="views">1 824</span></div>
+  </header>
+
+  <section class="seller">
+    <div class="avatar">A</div>
+    <div class="seller-info"><strong>Айгерім TOP</strong><small>@aigerim_style</small></div>
+    <button class="follow" id="followBtn" onclick="toggleFollow()">+ Жазылу</button>
+  </section>
+
+
+  <section class="broadcast-panel" aria-label="Эфирді бастау">
+    <strong>Сатушы эфирі</strong>
+    <p class="broadcast-note">Сынақ эфирі LiveKit бөлмесіне қосылады. Сатушы эфирді бастайды, көрермен сол бөлме атауымен қосыла алады. Бұл әзірлеу сервері тек сынаққа арналған.</p>
+    <div class="broadcast-actions">
+      <button class="start-broadcast" id="startCameraBtn" type="button">Сатушы эфирін бастау</button>
+      <button class="stop-broadcast" id="viewerJoinBtn" type="button">Эфирді көру</button>
+      <button class="stop-broadcast" id="stopCameraBtn" type="button" hidden>Эфирден шығу</button>
+    </div>
+    <div class="camera-status" id="cameraStatus" role="status">LiveKit эфирі әлі қосылмаған</div>
+    <div id="liveDebugLog" style="margin-top:8px;padding:8px;border-radius:8px;background:#f3f4f6;color:#333;font-size:12px;line-height:1.45;max-height:110px;overflow:auto;">Тексеру журналы: эфир әлі басталған жоқ.</div>
+    <video class="camera-preview" id="cameraPreview" autoplay playsinline muted hidden></video>
+    <div id="remoteVideoContainer"></div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-top"><span>🔴 Тікелей эфир</span><span>Қазақстан 🇰🇿</span></div>
+    <div class="product-visual" id="stageProductVisual" aria-hidden="true">👗</div>
+    <div class="comments" id="comments">
+      <div class="comment">Гүлнар: 44 размер бар ма?</div>
+      <div class="comment">Alma: Түсі қандай бар?</div>
+      <div class="comment">Saule: 44 аламын! ❤️</div>
+    </div>
+    <div class="stream-caption">🔥 Жаңа көйлектер! 50% жеңілдік!</div>
+    <div class="subcaption">Алматыдан тікелей • Сұрақтарыңызды чатқа жазыңыз</div>
+  </section>
+
+  <section class="product">
+    <div class="product-image" id="productImage">👗</div>
+    <div class="details">
+      <strong id="productName">Жібек көйлек -50%</strong>
+      <div class="price" id="productPrice">Бағасын сатушы эфирде айтады</div>
+      <div class="stock">Қолжетімділік сатушы арқылы расталады</div>
+    </div>
+    <button class="buy" onclick="contactSeller()">Сатушыға жазу</button>
+  </section>
+
+  <section class="availability-panel" aria-live="polite">
+    <div class="availability-line">
+      <strong>Тауар қолжетімділігі</strong>
+      <span id="availabilityStatus" class="availability-status">✓ Сатушы растаған</span>
+    </div>
+    <p id="availabilityNote">Бұл тауардың бар екенін сатушы растады.</p>
+    <small id="availabilityUpdated" class="availability-updated">Мәртебе осы құрылғыда сақталады</small>
+    <button class="seller-mode" id="sellerModeBtn" onclick="toggleSellerMode()">Сатушы режимі</button>
+    <div id="sellerControls" hidden>
+      <button onclick="setAvailability('available')">Қолжетімді деп растау</button>
+      <button onclick="setAvailability('unconfirmed')">Әзірге растамау</button>
+      <button onclick="remindSeller()">Қайта растауды еске салу</button>
+      <button onclick="setAvailability('sold')">Сатылды деп белгілеу</button>
+    </div>
+    <div class="seller-editor" id="sellerEditor" hidden>
+      <strong>Тауарды басқару</strong>
+      <label for="sellerProductName">Тауар атауы</label>
+      <input id="sellerProductName" type="text" maxlength="70" value="Жібек көйлек -50%">
+      <label for="sellerProductPhoto">Тауар суреті</label>
+      <input id="sellerProductPhoto" type="file" accept="image/*">
+      <div class="photo-preview" id="sellerPhotoPreview">👗 Сурет таңдалмаған</div>
+      <button class="publish-product" type="button" onclick="publishProduct()">Тауарды жариялау</button>
+      <small>Бұл демо нұсқада тауар осы браузерде ғана сақталады.</small>
+    </div>
+  </section>
+
+  <section class="question-assistant" id="questionAssistant" aria-label="AI сұрақ көмекшісі">
+    <div class="qa-head"><span>🤖 AI сұрақ көмекшісі · V5.6</span><span id="qaCount">0 сұрақ</span></div>
+    <div class="qa-sub">Сынақ панелі: көрініп тұрады. Маңызды сұрақтар жоғарыда; дыбыс тек маңызды сұраққа беріледі.</div>
+    <div class="qa-list" id="qaList"><div class="qa-sub">Әзірге сұрақ жоқ.</div></div>
+  </section>
+
+  <section class="live-chat-panel" aria-label="Көрермендер чаты">
+    <div class="live-chat-title"><span>💬 Сұрақтар мен пікірлер</span><span class="live-chat-hint">Ортақ эфир чаты</span></div>
+    <div id="liveChatMessages" aria-live="polite"><div class="live-chat-message">Жүйе: Сұрақтарыңызды жазыңыз. Көрермен микрофоны бастапқыда жабық.</div></div>
+    <div class="mic-request-row"><button class="mic-primary" id="requestMicBtn" type="button">🎙 Сөйлеуге рұқсат сұрау</button></div>
+    <div class="mic-request-status" id="micRequestStatus" role="status">Көрермен микрофоны жабық. Сатушының рұқсатынсыз дауыс жіберілмейді.</div>
+    <div class="mic-request-row" id="sellerMicRequests" hidden></div>
+  </section>
+
+  <div class="chatbar">
+    <input id="message" type="text" placeholder="Пікір жазыңыз..." maxlength="120">
+    <button onclick="sendMessage()">Жіберу</button>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="selectTab(this,'LIVE')"><span>🏠</span>LIVE</button>
+    <button onclick="selectTab(this,'BAZAAR')"><span>🔍</span>Bazaar</button>
+    <button onclick="selectTab(this,'QOSÝ')"><span>➕</span>Qosý</button>
+    <button onclick="selectTab(this,'CHAT')"><span>💬</span>Chat</button>
+    <button onclick="selectTab(this,'PROFIL')"><span>👤</span>Profil</button>
+  </nav>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+let sellerMode=false;
+let availability='available';
+try {
+  const savedAvailability=localStorage.getItem('saudaLiveAvailability');
+  if(['available','unconfirmed','sold'].includes(savedAvailability)) availability=savedAvailability;
+} catch(e) {}
+
+function showToast(message){
+  const toast=document.getElementById('toast');
+  toast.textContent=message;toast.style.display='block';
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>toast.style.display='none',2400);
+}
+function contactSeller(){
+  const input=document.getElementById('message');
+  input.value='Сәлеметсіз бе! Бұл тауар әлі бар ма?';
+  input.focus();
+  showToast('Сатушыға сұрағыңызды жазыңыз');
+}
+function toggleSellerMode(){
+  sellerMode=!sellerMode;
+  document.getElementById('sellerControls').hidden=!sellerMode;
+  document.getElementById('sellerEditor').hidden=!sellerMode;
+  document.getElementById('questionAssistant').hidden=false;
+  document.getElementById('sellerModeBtn').textContent=sellerMode?'Сатушы режимін жабу':'Сатушы режимі';
+  document.getElementById('questionAssistant').hidden=false;
+  const qaHint=document.querySelector('#questionAssistant .qa-sub');
+  if(qaHint) qaHint.textContent=sellerMode?'Сатушы режимі қосулы. Көрермен сұрақтары келгенде осында реттеледі.':'Сынақ панелі: көрініп тұрады. Сатушы режимін қоссаңыз, сұрақтарды осы жерден бақылауға болады.';
+}
+function renderAvailability(){
+  const status=document.getElementById('availabilityStatus');
+  const note=document.getElementById('availabilityNote');
+  if(availability==='available'){
+    status.textContent='✓ Сатушы растаған';
+    status.style.color='#7ee0a2';
+    note.textContent='Бұл тауардың бар екенін сатушы растады.';
+  }else if(availability==='unconfirmed'){
+    status.textContent='◷ Расталмаған';
+    status.style.color='#f5c56b';
+    note.textContent='Тауар сатушы тарапынан әлі расталған жоқ. Сатылды деп есептелмейді.';
+  }else{
+    status.textContent='✕ Сатылды';
+    status.style.color='#ff8585';
+    note.textContent='Сатушы бұл тауардың сатылғанын белгіледі.';
+  }
+}
+function setAvailability(value){
+  availability=value;
+  try{localStorage.setItem('saudaLiveAvailability',value);}catch(e){}
+  renderAvailability();
+  const labels={available:'Қолжетімділік расталды',unconfirmed:'Тауар расталмаған күйде қалды',sold:'Тауар сатылды деп белгіленді'};
+  showToast(labels[value]);
+}
+
+let sellerCameraStream=null;
+async function startCameraCheck(){
+  const status=document.getElementById('cameraStatus');
+  const video=document.getElementById('cameraPreview');
+  const start=document.getElementById('startCameraBtn');
+  const stop=document.getElementById('stopCameraBtn');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    status.textContent='Бұл браузерде камераны қосу мүмкін болмады. Chrome арқылы ашып көріңіз.';
+    return;
+  }
+  start.disabled=true;
+  start.textContent='Қосылуда...';
+  try{
+    sellerCameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    video.srcObject=sellerCameraStream;
+    video.hidden=false;
+    stop.hidden=false;
+    status.textContent='Камера мен микрофон қосылды. Бұл әзірге тек құрылғыны тексеру.';
+    start.hidden=true;
+  }catch(error){
+    let message='Камераға рұқсат берілмеді. Браузерден камера мен микрофонға рұқсат беріңіз.';
+    if(error && error.name==='NotFoundError') message='Телефоннан камера немесе микрофон табылмады.';
+    if(error && error.name==='NotAllowedError') message='Камера мен микрофонға рұқсат беріңіз.';
+    status.textContent=message;
+    start.disabled=false;
+    start.textContent='Қайта көру';
+  }
+}
+function stopCameraCheck(){
+  if(sellerCameraStream){
+    sellerCameraStream.getTracks().forEach(track=>track.stop());
+    sellerCameraStream=null;
+  }
+  const video=document.getElementById('cameraPreview');
+  video.srcObject=null;
+  video.hidden=true;
+  document.getElementById('stopCameraBtn').hidden=true;
+  const start=document.getElementById('startCameraBtn');
+  start.hidden=false;
+  start.disabled=false;
+  start.textContent='Эфирге дайындалу';
+  document.getElementById('cameraStatus').textContent='Камера өшірілді';
+}
+window.addEventListener('pagehide',()=>{
+  if(sellerCameraStream) sellerCameraStream.getTracks().forEach(track=>track.stop());
+});
+
+function remindSeller(){
+  document.getElementById('availabilityUpdated').textContent='Сатушыға қайта тексеру туралы еске салынды';
+  showToast('Еске салу: тауардың бар-жоғын қайта тексеріңіз');
+}
+let productPhotoData='';
+try{
+  const savedProduct=JSON.parse(localStorage.getItem('saudaLiveProduct')||'null');
+  if(savedProduct && typeof savedProduct.name==='string'){
+    document.getElementById('sellerProductName').value=savedProduct.name;
+    applyProduct(savedProduct.name,savedProduct.photo||'');
+  }
+}catch(e){}
+document.getElementById('sellerProductPhoto').addEventListener('change',function(){
+  const file=this.files && this.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){showToast('Сурет файлын таңдаңыз');return;}
+  if(file.size>2*1024*1024){showToast('Сурет көлемі 2 МБ-тан аспасын');this.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    productPhotoData=reader.result;
+    const preview=document.getElementById('sellerPhotoPreview');
+    preview.innerHTML='';
+    const img=document.createElement('img');
+    img.src=productPhotoData;
+    img.alt='Тауар суретінің алдын ала көрінісі';
+    preview.appendChild(img);
+  };
+  reader.readAsDataURL(file);
+});
+function applyProduct(name,photo){
+  document.getElementById('productName').textContent=name;
+  document.getElementById('productPrice').textContent='Бағасын сатушы эфирде айтады';
+  const image=document.getElementById('productImage');
+  const stage=document.getElementById('stageProductVisual');
+  image.innerHTML='';stage.innerHTML='';
+  if(photo){
+    const cardImg=document.createElement('img');
+    cardImg.src=photo;cardImg.alt=name;
+    cardImg.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:12px';
+    image.appendChild(cardImg);
+    const stageImg=document.createElement('img');
+    stageImg.src=photo;stageImg.alt='';
+    stageImg.style.cssText='max-width:190px;max-height:210px;object-fit:contain;border-radius:14px';
+    stage.appendChild(stageImg);
+    const preview=document.getElementById('sellerPhotoPreview');
+    preview.innerHTML='';
+    const previewImg=document.createElement('img');
+    previewImg.src=photo;previewImg.alt='Таңдалған тауар суреті';
+    preview.appendChild(previewImg);
+    productPhotoData=photo;
+  }else{
+    image.textContent='👗';stage.textContent='👗';
+  }
+}
+function publishProduct(){
+  const name=document.getElementById('sellerProductName').value.trim();
+  if(!name){showToast('Тауар атауын енгізіңіз');return;}
+  applyProduct(name,productPhotoData);
+  try{
+    localStorage.setItem('saudaLiveProduct',JSON.stringify({name,photo:productPhotoData}));
+  }catch(e){
+    showToast('Сурет тым үлкен болуы мүмкін. Кішірейтіп көріңіз.');
+    return;
+  }
+  showToast('Тауар осы браузерде сақталды');
+}
+function toggleFollow(){
+  const btn=document.getElementById('followBtn');
+  const following=btn.dataset.following==='true';
+  btn.dataset.following=String(!following);
+  btn.textContent=following?'+ Жазылу':'✓ Жазылдыңыз';
+  showToast(following?'Жазылым тоқтатылды':'Айгерімге жазылдыңыз!');
+}
+function addLiveChatMessage(sender, message){
+  const list=document.getElementById('liveChatMessages');
+  const item=document.createElement('div'); item.className='live-chat-message';
+  const name=document.createElement('strong'); name.textContent=sender+': ';
+  item.appendChild(name); item.appendChild(document.createTextNode(message));
+  list.appendChild(item); list.scrollTop=list.scrollHeight;
+  const bubble=document.createElement('div'); bubble.className='comment'; bubble.textContent=sender+': '+message;
+  document.getElementById('comments').appendChild(bubble);
+}
+async function publishLiveData(payload){
+  if(!liveRoom || !liveRoom.localParticipant) return false;
+  try{ await liveRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(payload)),{reliable:true}); return true; }
+  catch(error){ console.error('SAUDA LIVE data error:',error); return false; }
+}
+
+const sellerQuestionQueue=[];
+let lastImportantAlertAt=0;
+function classifyQuestion(message){
+  const text=String(message||'').toLowerCase();
+  const importantWords=['бар ма','қалды ма','өлшем','размер','саны','дана','штук','қолда бар','сатылды','қалды','жеткізу','адрес','қайда'];
+  const buyingWords=['баға','қанша','түсі','түстер','материал','құрамы','қалай алам','қалай сатып'];
+  if(importantWords.some(word=>text.includes(word))) return 'important';
+  if(buyingWords.some(word=>text.includes(word))) return 'normal';
+  return 'comment';
+}
+function playImportantQuestionSound(){
+  const now=Date.now();
+  if(now-lastImportantAlertAt<12000) return;
+  lastImportantAlertAt=now;
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const ctx=new AudioCtx();
+    const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.value=880;
+    gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.22);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+0.23);
+    osc.onended=()=>ctx.close();
+  }catch(e){}
+}
+function addSellerQuestion(sender,message){
+  if(liveMode!=='seller') return;
+  const kind=classifyQuestion(message);
+  const record={id:Date.now()+Math.random(),sender,message,kind,answered:false};
+  sellerQuestionQueue.push(record);
+  if(kind==='important' && sellerMode) playImportantQuestionSound();
+  renderSellerQuestions();
+}
+function markSellerQuestionAnswered(id){
+  const item=sellerQuestionQueue.find(q=>q.id===id);
+  if(!item) return;
+  item.answered=true;
+  renderSellerQuestions();
+}
+function renderSellerQuestions(){
+  const list=document.getElementById('qaList');
+  const count=document.getElementById('qaCount');
+  const pending=sellerQuestionQueue.filter(q=>!q.answered);
+  count.textContent=pending.length+' жауапсыз';
+  list.innerHTML='';
+  const ordered=[...sellerQuestionQueue].sort((a,b)=>(a.answered-b.answered)||({important:0,normal:1,comment:2}[a.kind]-{important:0,normal:1,comment:2}[b.kind]));
+  const visible=ordered.slice(0,10);
+  if(!visible.length){list.textContent='Әзірге сұрақ жоқ.';return;}
+  visible.forEach(q=>{
+    const card=document.createElement('div');
+    card.className='qa-item'+(q.kind==='important'?' important':'')+(q.answered?' answered':'');
+    const top=document.createElement('div');top.className='qa-top';
+    const who=document.createElement('strong');who.textContent=q.sender;
+    const tag=document.createElement('span');
+    tag.className='qa-tag '+(q.answered?'done':q.kind==='comment'?'normal':'');
+    tag.textContent=q.answered?'✓ Жауап берілді':q.kind==='important'?'Маңызды сұрақ':q.kind==='normal'?'Сұрақ':'Пікір';
+    top.append(who,tag);
+    const body=document.createElement('div');body.textContent=q.message;
+    card.append(top,body);
+    if(!q.answered){
+      const btn=document.createElement('button');btn.textContent='Сатушы жауап берді';btn.onclick=()=>markSellerQuestionAnswered(q.id);
+      card.appendChild(btn);
+    }
+    list.appendChild(card);
+  });
+}
+async function sendMessage(){
+  const input=document.getElementById('message'); const value=input.value.trim(); if(!value)return;
+  const sender=liveMode==='seller'?'Сатушы':'Көрермен';
+  if(liveRoom){
+    if(!await publishLiveData({type:'chat',sender,message:value})){showToast('Хабар жіберілмеді. Байланысты тексеріңіз.');return;}
+    addLiveChatMessage(sender,value);
+  }else{ addLiveChatMessage(sender,value); showToast('Демо: хабар тек осы құрылғыда көрінеді. Ортақ чат үшін эфирге қосылыңыз.'); }
+  input.value='';
+}
+async function requestViewerMic(){
+  if(liveMode!=='viewer'||!liveRoom){showToast('Алдымен көрермен ретінде эфирге қосылыңыз');return;}
+  const ok=await publishLiveData({type:'mic-request',sender:liveRoom.localParticipant.identity||'Көрермен'});
+  document.getElementById('micRequestStatus').textContent=ok?'Сұрау сатушыға жіберілді. Жауабын күтіңіз.':'Сұрау жіберілмеді. Байланысты тексеріңіз.';
+}
+async function answerMicRequest(approved,sender){
+  const ok=await publishLiveData({type:'mic-answer',approved,sender});
+  document.getElementById('micRequestStatus').textContent=approved?'Рұқсат жауабы жіберілді. Дауыс арнасын іске қосу сервер рұқсатын қажет етеді.':'Сұрау қабылданбады.';
+  if(!ok)showToast('Жауап жіберілмеді');
+}
+function handleLiveData(payload){
+  let data; try{data=JSON.parse(new TextDecoder().decode(payload));}catch(e){return;}
+  if(data.type==='chat'){
+    const sender=data.sender||'Көрермен', message=String(data.message||'');
+    addLiveChatMessage(sender,message);
+    if(liveMode==='seller' && sender!=='Сатушы') addSellerQuestion(sender,message);
+  }
+  if(data.type==='mic-request'&&liveMode==='seller'){
+    const box=document.getElementById('sellerMicRequests'); box.hidden=false; box.innerHTML='';
+    const label=document.createElement('span'); label.textContent=(data.sender||'Көрермен')+' сөйлесуге рұқсат сұрады'; box.appendChild(label);
+    const yes=document.createElement('button'); yes.textContent='Рұқсат беру'; yes.onclick=()=>answerMicRequest(true,data.sender||'Көрермен');
+    const no=document.createElement('button'); no.textContent='Қабылдамау'; no.onclick=()=>answerMicRequest(false,data.sender||'Көрермен');
+    box.appendChild(yes); box.appendChild(no);
+  }
+  if(data.type==='mic-answer'&&liveMode==='viewer') document.getElementById('micRequestStatus').textContent=data.approved?'Сатушы рұқсат берді. Нақты микрофонды қосу сервер рұқсатын қажет етеді.':'Сатушы әзірге рұқсат бермеді.';
+}
+renderAvailability();
+document.getElementById('message').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+function selectTab(button,name){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  showToast(name+' бөлімі — демо нұсқа');
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js" onerror="document.getElementById('cameraStatus').textContent='LiveKit кітапханасы жүктелмеді. Интернетті тексеріп, бетті қайта ашыңыз.'"></script>
+<script>
+const TOKEN_SERVER_ID = 'saudalive-1jm3hz';
+const ROOM_NAME = 'sauda-live-demo';
+let liveRoom = null;
+let liveMode = null;
+let connecting = false;
+
+function liveStatus(message) {
+  const el = document.getElementById('cameraStatus');
+  if (el) el.textContent = message;
+  const log = document.getElementById('liveDebugLog');
+  if (log) {
+    const time = new Date().toLocaleTimeString();
+    const line = document.createElement('div');
+    line.textContent = time + ' — ' + message;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+  console.log('[SAUDA LIVE]', message);
+}
+
+function attachRemoteTrack(track) {
+  const container = document.getElementById('remoteVideoContainer');
+  const element = track.attach();
+  element.style.maxWidth = '100%';
+  element.style.marginTop = '10px';
+  if (track.kind === 'video') {
+    element.style.width = '100%';
+    element.style.maxHeight = '280px';
+    element.style.objectFit = 'cover';
+    element.style.borderRadius = '12px';
+  } else {
+    element.autoplay = true;
+    element.controls = false;
+  }
+  container.appendChild(element);
+}
+
+async function connectRoom(mode) {
+  if (connecting) return;
+  if (liveRoom) {
+    liveStatus('Бұл құрылғы LiveKit бөлмесіне қосылып тұр.');
+    return;
+  }
+  const sdk = window.LivekitClient || window.LiveKitClient || window.livekitClient;
+  if (!sdk || !sdk.Room || !sdk.TokenSource) {
+    liveStatus('LiveKit кітапханасы толық жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.');
+    return;
+  }
+  const start = document.getElementById('startCameraBtn');
+  const viewer = document.getElementById('viewerJoinBtn');
+  const stop = document.getElementById('stopCameraBtn');
+  connecting = true;
+  start.disabled = true;
+  viewer.disabled = true;
+  liveStatus('1/3. LiveKit-ке қосылуға дайындалуда...');
+  try {
+    const tokenSource = sdk.TokenSource.developmentTokenServer(TOKEN_SERVER_ID);
+    const participantName = (mode === 'seller' ? 'seller-' : 'viewer-') + Math.random().toString(36).slice(2, 8);
+    liveStatus('2/3. Қосылу рұқсаты сұралып жатыр...');
+    const { serverUrl, participantToken } = await tokenSource.fetch({
+      roomName: ROOM_NAME,
+      participantName
+    });
+    if (!serverUrl || !participantToken) throw new Error('LiveKit сервері қосылу деректерін қайтармады.');
+
+    liveRoom = new sdk.Room();
+    liveRoom.on(sdk.RoomEvent.TrackSubscribed, (track) => attachRemoteTrack(track));
+    liveRoom.on(sdk.RoomEvent.DataReceived, (payload) => handleLiveData(payload));
+    liveRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track) => {
+      track.detach().forEach(element => element.remove());
+    });
+    liveRoom.on(sdk.RoomEvent.Disconnected, (reason) => {
+      liveRoom = null;
+      liveMode = null;
+      const detail = reason ? String(reason) : 'Себебі браузерден анықталмады';
+      liveStatus('LiveKit бөлмесінен ажыратылдыңыз. Себебі: ' + detail);
+    });
+    liveStatus('3/3. Эфир бөлмесіне қосылуда...');
+    await liveRoom.connect(serverUrl, participantToken);
+    liveMode = mode;
+
+    if (mode === 'seller') {
+      document.getElementById('requestMicBtn').hidden = true;
+      liveStatus('Бөлмеге қосылдыңыз. Камера мен микрофон қосылуда...');
+      await liveRoom.localParticipant.setCameraEnabled(true);
+      await liveRoom.localParticipant.setMicrophoneEnabled(true);
+      const video = document.getElementById('cameraPreview');
+      const pubs = liveRoom.localParticipant.videoTrackPublications;
+      for (const publication of pubs.values()) {
+        if (publication.track) {
+          publication.track.attach(video);
+          video.hidden = false;
+        }
+      }
+      liveStatus('✓ Сатушы эфир бөлмесіне қосылды. Енді басқа құрылғыдан «Эфирді көру» батырмасын басып тексеріңіз.');
+      start.hidden = true;
+    } else {
+      try { await liveRoom.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
+      document.getElementById('requestMicBtn').hidden = false;
+      document.getElementById('micRequestStatus').textContent='Көрермен микрофоны жабық. Сатушының рұқсатынсыз дауыс жіберілмейді.';
+      liveStatus('✓ Көрермен эфир бөлмесіне қосылды. Микрофон әдепкіде жабық.');
+      viewer.hidden = true;
+    }
+    stop.hidden = false;
+  } catch (error) {
+    console.error('SAUDA LIVE LiveKit error:', error);
+    const detail = error && (error.message || error.name) ? ((error.name ? error.name + ': ' : '') + (error.message || 'Белгісіз қате')) : String(error);
+    liveStatus('Қосылу сәтсіз аяқталды: ' + detail);
+    if (liveRoom) {
+      try { await liveRoom.disconnect(); } catch (_) {}
+      liveRoom = null;
+    }
+    liveMode = null;
+    start.disabled = false;
+    viewer.disabled = false;
+  } finally {
+    connecting = false;
+  }
+}
+
+window.startLiveKitBroadcast = () => connectRoom('seller');
+window.joinLiveKitViewer = () => connectRoom('viewer');
+
+// Батырмаларды HTML onclick-ке тәуелсіз тіркеу және басылғанын бірден көрсету.
+document.getElementById('startCameraBtn').addEventListener('click', () => {
+  liveStatus('Эфирді бастау батырмасы басылды. LiveKit-ке қосылу басталды...');
+  window.startLiveKitBroadcast();
+});
+document.getElementById('requestMicBtn').addEventListener('click', requestViewerMic);
+document.getElementById('viewerJoinBtn').addEventListener('click', () => {
+  liveStatus('Эфирге көрермен ретінде қосылу басталды...');
+  window.joinLiveKitViewer();
+});
+document.getElementById('stopCameraBtn').addEventListener('click', () => {
+  window.stopLiveKitBroadcast();
+});
+window.stopLiveKitBroadcast = async () => {
+  if (liveRoom) {
+    try { await liveRoom.localParticipant.setCameraEnabled(false); } catch (_) {}
+    try { await liveRoom.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
+    try { await liveRoom.disconnect(); } catch (_) {}
+    liveRoom = null;
+  }
+  liveMode = null;
+  document.getElementById('cameraPreview').srcObject = null;
+  document.getElementById('cameraPreview').hidden = true;
+  document.getElementById('remoteVideoContainer').innerHTML = '';
+  document.getElementById('stopCameraBtn').hidden = true;
+  document.getElementById('startCameraBtn').hidden = false;
+  document.getElementById('startCameraBtn').disabled = false;
+  document.getElementById('viewerJoinBtn').hidden = false;
+  document.getElementById('viewerJoinBtn').disabled = false;
+  liveStatus('LiveKit бөлмесінен шықтыңыз.');
+};
+
+window.addEventListener('pagehide', () => {
+  if (liveRoom) liveRoom.disconnect();
+});
+</script>
+
+</body>
+</html>
