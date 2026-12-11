@@ -160,7 +160,11 @@ app.post("/api/ai-question", async (req, res) => {
       message: "AI уақытша жауап бере алмады. Сатушыдан сұраңыз." });
   }
 });
-
+app.get("/", (req, res) => {
+  res.sendFile("index.html", {
+    root: process.cwd()
+  });
+});
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`SAUDA LIVE V6 server listening on ${PORT}`);
 });
