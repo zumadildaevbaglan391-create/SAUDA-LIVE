@@ -140,46 +140,7 @@ button{cursor:pointer}
   </section>
 
   <section class="product">
-    <div class="product-image" id="productImage">👗</div>
-    <div class="details">
-      <strong id="productName">Жібек көйлек -50%</strong>
-      <div class="price" id="productPrice">Бағасын сатушы эфирде айтады</div>
-      <div class="stock">Қолжетімділік сатушы арқылы расталады</div>
-    </div>
-    <button class="buy" onclick="contactSeller()">Сатушыға жазу</button>
-  </section>
-
-  <section class="availability-panel" aria-live="polite">
-    <div class="availability-line">
-      <strong>Тауар қолжетімділігі</strong>
-      <span id="availabilityStatus" class="availability-status">✓ Сатушы растаған</span>
-    </div>
-    <p id="availabilityNote">Бұл тауардың бар екенін сатушы растады.</p>
-    <small id="availabilityUpdated" class="availability-updated">Мәртебе осы құрылғыда сақталады</small>
-    <button class="seller-mode" id="sellerModeBtn" onclick="toggleSellerMode()">Сатушы режимі</button>
-    <div id="sellerControls" hidden>
-      <button onclick="setAvailability('available')">Қолжетімді деп растау</button>
-      <button onclick="setAvailability('unconfirmed')">Әзірге растамау</button>
-      <button onclick="remindSeller()">Қайта растауды еске салу</button>
-      <button onclick="setAvailability('sold')">Сатылды деп белгілеу</button>
-    </div>
-    <div class="seller-editor" id="sellerEditor" hidden>
-      <strong>Тауарды басқару</strong>
-      <label for="sellerProductName">Тауар атауы</label>
-      <input id="sellerProductName" type="text" maxlength="70" value="Жібек көйлек -50%">
-      <label for="sellerProductPhoto">Тауар суреті</label>
-      <input id="sellerProductPhoto" type="file" accept="image/*">
-      <div class="photo-preview" id="sellerPhotoPreview">👗 Сурет таңдалмаған</div>
-      <button class="publish-product" type="button" onclick="publishProduct()">Тауарды жариялау</button>
-      <small>Бұл демо нұсқада тауар осы браузерде ғана сақталады.</small>
-    </div>
-  </section>
-
-  <section class="question-assistant" id="questionAssistant" aria-label="AI сұрақ көмекшісі">
-    <div class="qa-head"><span>🤖 AI сұрақ көмекшісі · V5.6</span><span id="qaCount">0 сұрақ</span></div>
-    <div class="qa-sub">Сынақ панелі: көрініп тұрады. Маңызды сұрақтар жоғарыда; дыбыс тек маңызды сұраққа беріледі.</div>
-    <div class="qa-list" id="qaList"><div class="qa-sub">Әзірге сұрақ жоқ.</div></div>
-  </section>
+    
 
   <section class="live-chat-panel" aria-label="Көрермендер чаты">
     <div class="live-chat-title"><span>💬 Сұрақтар мен пікірлер</span><span class="live-chat-hint">Ортақ эфир чаты</span></div>
@@ -195,7 +156,7 @@ button{cursor:pointer}
   </div>
 
   <nav class="nav">
-    <button class="active" onclick="selectTab(this,'LIVE')"><span>🏠</span>LIVE</button>
+    
     <button onclick="selectTab(this,'BAZAAR')"><span>🔍</span>Bazaar</button>
     <button onclick="selectTab(this,'QOSÝ')"><span>➕</span>Qosý</button>
     <button onclick="selectTab(this,'CHAT')"><span>💬</span>Chat</button>
@@ -520,147 +481,7 @@ function liveStatus(message) {
   const log = document.getElementById('liveDebugLog');
   if (log) {
     const time = new Date().toLocaleTimeString();
-    const line = document.createElement('div');
-    line.textContent = time + ' — ' + message;
-    log.appendChild(line);
-    log.scrollTop = log.scrollHeight;
-  }
-  console.log('[SAUDA LIVE]', message);
-}
 
-function attachRemoteTrack(track) {
-  const container = document.getElementById('remoteVideoContainer');
-  const element = track.attach();
-  element.style.maxWidth = '100%';
-  element.style.marginTop = '10px';
-  if (track.kind === 'video') {
-    element.style.width = '100%';
-    element.style.maxHeight = '280px';
-    element.style.objectFit = 'cover';
-    element.style.borderRadius = '12px';
-  } else {
-    element.autoplay = true;
-    element.controls = false;
-  }
-  container.appendChild(element);
-}
-
-async function connectRoom(mode) {
-  if (connecting) return;
-  if (liveRoom) {
-    liveStatus('Бұл құрылғы LiveKit бөлмесіне қосылып тұр.');
-    return;
-  }
-  const sdk = window.LivekitClient || window.LiveKitClient || window.livekitClient;
-  if (!sdk || !sdk.Room || !sdk.TokenSource) {
-    liveStatus('LiveKit кітапханасы толық жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.');
-    return;
-  }
-  const start = document.getElementById('startCameraBtn');
-  const viewer = document.getElementById('viewerJoinBtn');
-  const stop = document.getElementById('stopCameraBtn');
-  connecting = true;
-  start.disabled = true;
-  viewer.disabled = true;
-  liveStatus('1/3. LiveKit-ке қосылуға дайындалуда...');
-  try {
-    const tokenSource = sdk.TokenSource.developmentTokenServer(TOKEN_SERVER_ID);
-    const participantName = (mode === 'seller' ? 'seller-' : 'viewer-') + Math.random().toString(36).slice(2, 8);
-    liveStatus('2/3. Қосылу рұқсаты сұралып жатыр...');
-    const { serverUrl, participantToken } = await tokenSource.fetch({
-      roomName: ROOM_NAME,
-      participantName
-    });
-    if (!serverUrl || !participantToken) throw new Error('LiveKit сервері қосылу деректерін қайтармады.');
-
-    liveRoom = new sdk.Room();
-    liveRoom.on(sdk.RoomEvent.TrackSubscribed, (track) => attachRemoteTrack(track));
-    liveRoom.on(sdk.RoomEvent.DataReceived, (payload) => handleLiveData(payload));
-    liveRoom.on(sdk.RoomEvent.TrackUnsubscribed, (track) => {
-      track.detach().forEach(element => element.remove());
-    });
-    liveRoom.on(sdk.RoomEvent.Disconnected, (reason) => {
-      liveRoom = null;
-      liveMode = null;
-      const detail = reason ? String(reason) : 'Себебі браузерден анықталмады';
-      liveStatus('LiveKit бөлмесінен ажыратылдыңыз. Себебі: ' + detail);
-    });
-    liveStatus('3/3. Эфир бөлмесіне қосылуда...');
-    await liveRoom.connect(serverUrl, participantToken);
-    liveMode = mode;
-
-    if (mode === 'seller') {
-      document.getElementById('requestMicBtn').hidden = true;
-      liveStatus('Бөлмеге қосылдыңыз. Камера мен микрофон қосылуда...');
-      await liveRoom.localParticipant.setCameraEnabled(true);
-      await liveRoom.localParticipant.setMicrophoneEnabled(true);
-      const video = document.getElementById('cameraPreview');
-      const pubs = liveRoom.localParticipant.videoTrackPublications;
-      for (const publication of pubs.values()) {
-        if (publication.track) {
-          publication.track.attach(video);
-          video.hidden = false;
-        }
-      }
-      liveStatus('✓ Сатушы эфир бөлмесіне қосылды. Енді басқа құрылғыдан «Эфирді көру» батырмасын басып тексеріңіз.');
-      start.hidden = true;
-    } else {
-      try { await liveRoom.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
-      document.getElementById('requestMicBtn').hidden = false;
-      document.getElementById('micRequestStatus').textContent='Көрермен микрофоны жабық. Сатушының рұқсатынсыз дауыс жіберілмейді.';
-      liveStatus('✓ Көрермен эфир бөлмесіне қосылды. Микрофон әдепкіде жабық.');
-      viewer.hidden = true;
-    }
-    stop.hidden = false;
-  } catch (error) {
-    console.error('SAUDA LIVE LiveKit error:', error);
-    const detail = error && (error.message || error.name) ? ((error.name ? error.name + ': ' : '') + (error.message || 'Белгісіз қате')) : String(error);
-    liveStatus('Қосылу сәтсіз аяқталды: ' + detail);
-    if (liveRoom) {
-      try { await liveRoom.disconnect(); } catch (_) {}
-      liveRoom = null;
-    }
-    liveMode = null;
-    start.disabled = false;
-    viewer.disabled = false;
-  } finally {
-    connecting = false;
-  }
-}
-
-window.startLiveKitBroadcast = () => connectRoom('seller');
-window.joinLiveKitViewer = () => connectRoom('viewer');
-
-// Батырмаларды HTML onclick-ке тәуелсіз тіркеу және басылғанын бірден көрсету.
-document.getElementById('startCameraBtn').addEventListener('click', () => {
-  liveStatus('Эфирді бастау батырмасы басылды. LiveKit-ке қосылу басталды...');
-  window.startLiveKitBroadcast();
-});
-document.getElementById('requestMicBtn').addEventListener('click', requestViewerMic);
-document.getElementById('viewerJoinBtn').addEventListener('click', () => {
-  liveStatus('Эфирге көрермен ретінде қосылу басталды...');
-  window.joinLiveKitViewer();
-});
-document.getElementById('stopCameraBtn').addEventListener('click', () => {
-  window.stopLiveKitBroadcast();
-});
-window.stopLiveKitBroadcast = async () => {
-  if (liveRoom) {
-    try { await liveRoom.localParticipant.setCameraEnabled(false); } catch (_) {}
-    try { await liveRoom.localParticipant.setMicrophoneEnabled(false); } catch (_) {}
-    try { await liveRoom.disconnect(); } catch (_) {}
-    liveRoom = null;
-  }
-  liveMode = null;
-  document.getElementById('cameraPreview').srcObject = null;
-  document.getElementById('cameraPreview').hidden = true;
-  document.getElementById('remoteVideoContainer').innerHTML = '';
-  document.getElementById('stopCameraBtn').hidden = true;
-  document.getElementById('startCameraBtn').hidden = false;
-  document.getElementById('startCameraBtn').disabled = false;
-  document.getElementById('viewerJoinBtn').hidden = false;
-  document.getElementById('viewerJoinBtn').disabled = false;
-  liveStatus('LiveKit бөлмесінен шықтыңыз.');
 };
 
 window.addEventListener('pagehide', () => {
