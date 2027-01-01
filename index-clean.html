@@ -190,7 +190,7 @@ function answerQuestion() {
         sizes.join(', ');
     }
       } else if ((q.includes('түс') || q.includes('тус') || q.includes('tus') || q.includes('цвет') || q.includes('цвета') || q.includes('свет')) && seller.colors) {
-    a = (q.includes('цвет') || q.includes('цвета')) ? 'Доступные цвета: ' + seller.colors : 'Қолжетімді түстер: ' + seller.colors;
+a = (q.includes('цвет') || q.includes('цвета') || q.includes('свет')) ? 'Доступные цвета: ' + seller.colors : 'Қолжетімді түстер: ' + seller.colors;
   } else if (q.includes('саны') && seller.quantity) {
     a = 'Сатушы енгізген саны: ' + seller.quantity;
   } else if (q.includes('материал') && seller.material) {
