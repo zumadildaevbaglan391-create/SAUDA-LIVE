@@ -189,8 +189,8 @@ function answerQuestion() {
         ' өлшемі сатушы енгізген тізімде жоқ. Қолжетімді өлшемдер: ' +
         sizes.join(', ');
     }
-  } else if ((q.includes('түс') || q.includes('цвет')) && seller.colors) {
-    a = 'Қолжетімді түстер: ' + seller.colors;
+    } else if ((q.includes('түс') || q.includes('тус') || q.includes('tus') || q.includes('цвет') || q.includes('цвета')) && seller.colors) {
+    a = (q.includes('цвет') || q.includes('цвета')) ? 'Доступные цвета: ' + seller.colors : 'Қолжетімді түстер: ' + seller.colors;
   } else if (q.includes('саны') && seller.quantity) {
     a = 'Сатушы енгізген саны: ' + seller.quantity;
   } else if (q.includes('материал') && seller.material) {
