@@ -169,14 +169,37 @@ window.open('https://wa.me/' + phone.replace(/\D/g,''), '_blank');
 }
 
 function answerQuestion() {
-const q = document.getElementById('question').value.toLowerCase();
-let a = 'Бұл сұраққа жауап беру үшін сатушы ақпарат енгізуі керек.';
-if (q.includes('размер') && seller.sizes) a = 'Қолжетімді өлшемдер: ' + seller.sizes;
-else if ((q.includes('түс') || q.includes('цвет')) && seller.colors) a = 'Қолжетімді түстер: ' + seller.colors;
-else if ((q.includes('саны') || q.includes('бар ма')) && seller.quantity) a = 'Сатушы енгізген саны: ' + seller.quantity;
-else if (q.includes('материал') && seller.material) a = 'Материалы: ' + seller.material;
-else if (q.includes('жеткізу') && seller.delivery) a = 'Жеткізу: ' + seller.delivery;
-document.getElementById('answer').textContent = a;
+  const q = document.getElementById('question').value.toLowerCase();
+
+  const sizes = (seller.sizes || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const sizeMatch = q.match(/(\d{2})\s*(размер|өлшем)?/);
+  const requestedSize = sizeMatch ? sizeMatch[1] : '';
+
+  let a = 'Бұл сұраққа жауап беру үшін сатушы ақпарат енгізуі керек.';
+
+  if (requestedSize && sizes.length) {
+    if (sizes.includes(requestedSize)) {
+      a = 'Иә, ' + requestedSize + ' өлшемі бар.';
+    } else {
+      a = 'Өкінішке қарай, ' + requestedSize +
+        ' өлшемі сатушы енгізген тізімде жоқ. Қолжетімді өлшемдер: ' +
+        sizes.join(', ');
+    }
+  } else if ((q.includes('түс') || q.includes('цвет')) && seller.colors) {
+    a = 'Қолжетімді түстер: ' + seller.colors;
+  } else if (q.includes('саны') && seller.quantity) {
+    a = 'Сатушы енгізген саны: ' + seller.quantity;
+  } else if (q.includes('материал') && seller.material) {
+    a = 'Материалы: ' + seller.material;
+  } else if (q.includes('жеткізу') && seller.delivery) {
+    a = 'Жеткізу: ' + seller.delivery;
+  }
+
+  document.getElementById('answer').textContent = a;
 }
 </script>
 </body>
